@@ -1,0 +1,100 @@
+# Predefined sales funnel — edit messages and options for your business
+start: welcome
+steps:
+  welcome:
+    type: message
+    text: |
+      Olá! 👋 Bem-vindo(a).
+      Somos especialistas em [seu produto/serviço].
+      Como posso ajudar você hoje?
+    next: menu_principal
+
+  menu_principal:
+    type: options
+    text: "Escolha uma opção digitando o número:"
+    options:
+      - key: "1"
+        label: "Conhecer o material"
+        next: apresentacao
+      - key: "2"
+        label: "Falar com atendente"
+        next: handoff_humano
+      - key: "3"
+        label: "Já realizei o pagamento"
+        next: verificar_pagamento
+
+  apresentacao:
+    type: message
+    text: |
+      Nosso material digital inclui:
+      • Conteúdo completo em PDF
+      • Acesso imediato após confirmação do pagamento
+      • Suporte por 7 dias
+
+      Valor: R$ {product_value}
+    next: decisao_compra
+
+  decisao_compra:
+    type: options
+    text: "Deseja garantir seu acesso agora?"
+    options:
+      - key: "1"
+        label: "Sim, quero comprar"
+        next: gerar_pagamento
+      - key: "2"
+        label: "Ainda tenho dúvidas"
+        next: duvidas
+      - key: "0"
+        label: "Voltar ao menu"
+        next: menu_principal
+
+  duvidas:
+    type: message
+    text: |
+      Sem problemas! Principais dúvidas:
+      1 — Formas de pagamento: PIX, boleto ou cartão (via link Asaas)
+      2 — Entrega: link do material enviado aqui no WhatsApp após confirmação
+      3 — Garantia: conforme política comercial
+
+      Digite *1* para comprar ou *0* para o menu.
+    next: decisao_compra
+
+  gerar_pagamento:
+    type: action
+    action: create_payment_link
+    success_message: |
+      Perfeito! Segue seu link de pagamento seguro:
+      {payment_url}
+
+      Após a confirmação, enviaremos o material automaticamente neste chat.
+    failure_message: "Não foi possível gerar o link agora. Tente novamente em instantes ou digite *2* para falar com um atendente."
+    next: aguardando_pagamento
+
+  aguardando_pagamento:
+    type: message
+    text: |
+      Aguardando seu pagamento. Quando concluir, digite *3* (Já paguei) para liberarmos o material.
+      Ou *0* para voltar ao menu.
+    next: menu_principal
+
+  verificar_pagamento:
+    type: action
+    action: verify_and_deliver
+    success_message: |
+      Pagamento confirmado! ✅
+      Aqui está seu material:
+      {delivery_link}
+    pending_message: "Ainda não identificamos seu pagamento. Aguarde alguns minutos (PIX) ou confira o link enviado."
+    failure_message: "Não encontramos pagamento para este número. Se já pagou, aguarde a confirmação ou digite *2* para suporte."
+    next: menu_principal
+
+  handoff_humano:
+    type: action
+    action: kommo_handoff
+    success_message: "Um consultor foi notificado e responderá em breve neste chat. Obrigado!"
+    next: menu_principal
+
+  entrega_concluida:
+    type: message
+    text: "Material entregue. Precisa de mais algo? Digite *0* para o menu."
+    next: menu_principal
